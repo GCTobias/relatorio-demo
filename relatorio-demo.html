@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análise de Abandono de Carrinho · Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:        #0f1419;
+  --ink2:       #2d3748;
+  --ink3:       #4a5568;
+  --rule:       #e2e8f0;
+  --rule2:      #cbd5e0;
+  --accent:     #c53030;
+  --accent2:    #2b6cb0;
+  --accent3:    #276749;
+  --gold:       #b7791f;
+  --bg:         #faf9f7;
+  --card:       #ffffff;
+  --highlight:  #fff8e1;
+  --red-light:  #fff5f5;
+  --blue-light: #ebf8ff;
+  --green-light:#f0fff4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); font-family: 'IBM Plex Sans', sans-serif; color: var(--ink); font-size: 14px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+.page { max-width: 860px; margin: 0 auto; padding: 0 2rem 6rem; }
+
+/* COVER */
+.cover { border-bottom: 3px solid var(--ink); padding: 3.5rem 0 2rem; margin-bottom: 3rem; }
+.cover-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink3); margin-bottom: 1rem; display: flex; gap: 2rem; }
+.cover-eyebrow span { color: var(--accent); }
+.cover h1 { font-family: 'Playfair Display', serif; font-size: 48px; line-height: 1.1; letter-spacing: -.5px; font-weight: 700; max-width: 620px; margin-bottom: .75rem; }
+.cover h1 em { font-style: italic; color: var(--accent); }
+.cover-sub { font-size: 16px; color: var(--ink3); font-weight: 300; max-width: 560px; margin-bottom: 2rem; }
+.cover-meta { display: flex; gap: .75rem; flex-wrap: wrap; }
+.meta-pill { background: var(--ink); color: #fff; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .08em; padding: 4px 12px; border-radius: 2px; }
+.meta-pill.outline { background: transparent; color: var(--ink3); border: 1px solid var(--rule2); }
+
+/* DEMO BADGE */
+.demo-banner { background: var(--ink); color: #fff; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .18em; text-align: center; padding: 8px; text-transform: uppercase; }
+.demo-banner span { color: #f6ad55; }
+
+/* KPI STRIP */
+.kpi-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--rule2); border: 1px solid var(--rule2); margin-bottom: 3.5rem; }
+.kpi { background: var(--card); padding: 1.25rem 1rem; text-align: center; }
+.kpi-val { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; line-height: 1; margin-bottom: .3rem; }
+.kpi-val.red { color: var(--accent); }
+.kpi-val.blue { color: var(--accent2); }
+.kpi-val.green { color: var(--accent3); }
+.kpi-val.gold { color: var(--gold); }
+.kpi-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); }
+.kpi-sub { font-size: 10px; color: var(--ink3); margin-top: 2px; }
+
+/* SECTION */
+.section { margin-bottom: 4rem; }
+.section-header { display: flex; align-items: baseline; gap: 1rem; border-top: 2px solid var(--ink); padding-top: .75rem; margin-bottom: 1.75rem; }
+.section-num { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: .05em; flex-shrink: 0; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.section-title em { font-style: italic; color: var(--accent2); }
+
+p { margin-bottom: 1rem; color: var(--ink2); }
+p:last-child { margin-bottom: 0; }
+strong { color: var(--ink); font-weight: 600; }
+
+/* CALLOUT */
+.callout { border-left: 4px solid var(--accent); background: var(--red-light); padding: 1rem 1.25rem; margin: 1.5rem 0; border-radius: 0 4px 4px 0; }
+.callout.blue { border-color: var(--accent2); background: var(--blue-light); }
+.callout.green { border-color: var(--accent3); background: var(--green-light); }
+.callout.gold { border-color: var(--gold); background: var(--highlight); }
+.callout-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); margin-bottom: .4rem; }
+.callout.blue .callout-label { color: var(--accent2); }
+.callout.green .callout-label { color: var(--accent3); }
+.callout.gold .callout-label { color: var(--gold); }
+.callout p { margin-bottom: .5rem; font-size: 13.5px; }
+
+/* LAYOUTS */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1.5rem 0; }
+
+/* DATA TABLE */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 1.5rem 0; }
+.data-table th { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); text-align: left; padding: .5rem .75rem; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+.data-table td { padding: .55rem .75rem; border-bottom: 1px solid var(--rule); color: var(--ink2); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: #f7f9fc; }
+.data-table .num { text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.data-table .tag { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 9px; padding: 2px 7px; border-radius: 2px; letter-spacing: .05em; }
+.tag-red { background: #fed7d7; color: #c53030; }
+.tag-amber { background: #fefcbf; color: #744210; }
+.tag-green { background: #c6f6d5; color: #276749; }
+.tag-blue { background: #bee3f8; color: #2a69ac; }
+
+/* BAR CHART */
+.bar-chart { margin: 1.25rem 0; }
+.bar-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .55rem; }
+.bar-label { font-size: 12px; color: var(--ink2); flex: 0 0 200px; text-align: right; line-height: 1.3; }
+.bar-track { flex: 1; background: var(--rule); height: 10px; border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 2px; }
+.bar-val { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink3); flex: 0 0 70px; min-width: 70px; flex-shrink: 0; text-align: right; }
+
+/* REC GRID */
+.rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule2); border: 1px solid var(--rule2); margin: 1.5rem 0; }
+.rec-card { background: var(--card); padding: 1.25rem; }
+.rec-num { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: .08em; margin-bottom: .5rem; display: flex; align-items: center; gap: .5rem; }
+.rec-num::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+.rec-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; margin-bottom: .5rem; }
+.rec-text { font-size: 12.5px; color: var(--ink2); line-height: 1.6; }
+
+/* FUNNEL */
+.funnel { display: flex; flex-direction: column; gap: .5rem; margin: 1.5rem 0; }
+.funnel-step { display: flex; align-items: center; gap: 1rem; }
+.funnel-bar { height: 32px; border-radius: 2px; display: flex; align-items: center; padding: 0 .75rem; font-size: 11px; font-weight: 500; color: #fff; min-width: 60px; }
+.funnel-desc { font-size: 12px; color: var(--ink3); white-space: nowrap; }
+
+/* INTERACTIVE CHART */
+.chart-container { margin: 1.5rem 0; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 1.25rem; }
+.chart-title { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); margin-bottom: 1rem; }
+.donut-wrap { display: flex; align-items: center; gap: 2rem; }
+.donut-legend { flex: 1; }
+.legend-item { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; font-size: 12px; color: var(--ink2); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* FILTER BAR */
+.filter-bar { display: flex; gap: .5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.filter-btn { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .08em; padding: 4px 14px; border-radius: 2px; border: 1px solid var(--rule2); background: var(--card); color: var(--ink3); cursor: pointer; transition: all .15s; }
+.filter-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* FOOTER */
+.report-footer { border-top: 1px solid var(--rule2); padding-top: 1.5rem; margin-top: 4rem; display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--ink3); letter-spacing: .08em; }
+
+/* SPARKLINE */
+.sparkline-row { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
+.spark-bar { flex: 1; border-radius: 1px 1px 0 0; transition: opacity .2s; }
+.spark-bar:hover { opacity: .7; }
+
+@media print {
+  .page { padding: 0 1rem 2rem; }
+  .cover { padding: 2rem 0 1.5rem; }
+  body { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">⚠ &nbsp;<span>MODELO DEMONSTRATIVO</span>&nbsp; · Lorem ipsum · Dados fictícios para fins ilustrativos &nbsp;⚠</div>
+
+<div class="page">
+
+  <!-- COVER -->
+  <div class="cover">
+    <div class="cover-eyebrow">
+      <span>ANÁLISE EXPLORATÓRIA</span>
+      LOJA FICTÍCIA LTDA &nbsp;·&nbsp; MARÇO 2026
+    </div>
+    <h1>Por que os clientes abandonam<br>o carrinho <em>antes de comprar?</em></h1>
+    <p class="cover-sub">Estudo de comportamento de compra, análise de funil e iniciativas prioritárias para recuperação de receita — trimestre Q1 2026.</p>
+    <div class="cover-meta">
+      <div class="meta-pill">N = 14.832 sessões</div>
+      <div class="meta-pill">Base: jan/2026 – mar/2026</div>
+      <div class="meta-pill outline">E-commerce · Varejo</div>
+      <div class="meta-pill outline">Uso interno</div>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-val red">68,4%</div>
+      <div class="kpi-label">Taxa de abandono</div>
+      <div class="kpi-sub">acima da média do setor</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val" style="font-size:20px;">R$ 412K</div>
+      <div class="kpi-label">Receita não capturada</div>
+      <div class="kpi-sub">estimativa Q1 2026</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val gold">4,2×</div>
+      <div class="kpi-label">Pior momento</div>
+      <div class="kpi-sub">etapa de endereço</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val blue">23%</div>
+      <div class="kpi-label">Abandono mobile</div>
+      <div class="kpi-sub">acima do desktop</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val green">R$ 89K</div>
+      <div class="kpi-label">Potencial e-mail</div>
+      <div class="kpi-sub">recuperação estimada</div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 01 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">O funil de compra — onde os clientes <em>desaparecem</em></h2>
+    </div>
+
+    <p>De cada 100 visitantes que iniciam uma sessão, apenas <strong>31 chegam ao pagamento</strong>. A perda não é uniforme: existe um ponto crítico na etapa de preenchimento de endereço que concentra quase metade dos abandonos do trimestre.</p>
+
+    <div class="funnel">
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:100%; background: var(--accent2);">Sessões iniciadas</div>
+        <div class="funnel-desc">14.832 sessões totais</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:81%; background: #3182ce;">Produto visualizado</div>
+        <div class="funnel-desc">12.014 · −19%</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:58%; background: var(--gold);">Item adicionado ao carrinho</div>
+        <div class="funnel-desc">8.602 · −28%</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:39%; background: #dd6b20;">Checkout iniciado</div>
+        <div class="funnel-desc">5.784 · −33%</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:31%; background: var(--accent);">⚠ Endereço preenchido</div>
+        <div class="funnel-desc">4.598 · −21% ← ponto crítico</div>
+      </div>
+      <div class="funnel-step">
+        <div class="funnel-bar" style="width:24%; background: var(--accent3);">Compra finalizada</div>
+        <div class="funnel-desc">3.561 conversões · −22%</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-label">⚡ Insight crítico</div>
+      <p>A etapa de endereço tem taxa de abandono <strong>4,2× maior</strong> que a média das outras etapas. Formulário longo, falta de autopreenchimento e ausência de indicador de progresso são os fatores identificados nas sessões gravadas.</p>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 02 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Por que abandonam — <em>motivos declarados e inferidos</em></h2>
+    </div>
+
+    <p>Combinando dados de pesquisa pós-abandono (n = 1.240 respostas) com análise comportamental de sessões gravadas, emergem três categorias dominantes que explicam <strong>79% dos casos</strong>.</p>
+
+    <div class="two-col" style="align-items: stretch;">
+      <div class="chart-container" style="display:flex; flex-direction:column;">
+        <div class="chart-title">Motivos declarados — pesquisa pós-abandono</div>
+        <div class="bar-chart" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="bar-row">
+            <div class="bar-label">Frete surpresa no checkout</div>
+            <div class="bar-track"><div class="bar-fill" style="width:41%; background: var(--accent);"></div></div>
+            <div class="bar-val">41%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Formulário longo / lento</div>
+            <div class="bar-track"><div class="bar-fill" style="width:23%; background: var(--accent);"></div></div>
+            <div class="bar-val">23%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Sem opção de parcelamento</div>
+            <div class="bar-track"><div class="bar-fill" style="width:15%; background: var(--gold);"></div></div>
+            <div class="bar-val">15%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">"Só estava pesquisando"</div>
+            <div class="bar-track"><div class="bar-fill" style="width:12%; background: var(--rule2);"></div></div>
+            <div class="bar-val">12%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Outros</div>
+            <div class="bar-track"><div class="bar-fill" style="width:9%; background: var(--rule2);"></div></div>
+            <div class="bar-val">9%</div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-container" style="display:flex; flex-direction:column;">
+        <div class="chart-title">Abandono por dispositivo e sistema</div>
+        <div class="bar-chart" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="bar-row">
+            <div class="bar-label">Mobile</div>
+            <div class="bar-track"><div class="bar-fill" style="width:76%; background: var(--accent2);"></div></div>
+            <div class="bar-val">76,1%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Desktop</div>
+            <div class="bar-track"><div class="bar-fill" style="width:53%; background: var(--accent3);"></div></div>
+            <div class="bar-val">53,2%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Tablet</div>
+            <div class="bar-track"><div class="bar-fill" style="width:61%; background: var(--gold);"></div></div>
+            <div class="bar-val">61,4%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">iOS (mobile)</div>
+            <div class="bar-track"><div class="bar-fill" style="width:71%; background: var(--accent2);"></div></div>
+            <div class="bar-val">71,3%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Android (mobile)</div>
+            <div class="bar-track"><div class="bar-fill" style="width:82%; background: var(--accent);"></div></div>
+            <div class="bar-val">82,4%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="callout blue">
+      <div class="callout-label">📱 Mobile</div>
+      <p>Mobile representa <strong>63% do tráfego</strong> mas converte 23 pontos percentuais abaixo do desktop. UX do formulário em telas pequenas é prioridade.</p>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 03 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Análise por categoria — onde a <em>perda é maior</em></h2>
+    </div>
+
+    <p>Nem todas as categorias se comportam igual. Produtos de ticket médio alto têm abandono estruturalmente maior — mas o delta entre categorias aponta oportunidades de ação diferenciada por linha.</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Categoria</th>
+          <th class="num">Sessões</th>
+          <th class="num">Conversões</th>
+          <th class="num">Taxa conv.</th>
+          <th class="num">Abandono</th>
+          <th>Prioridade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Eletrônicos</strong></td>
+          <td class="num">3.841</td>
+          <td class="num">618</td>
+          <td class="num">16,1%</td>
+          <td class="num">83,9%</td>
+          <td><span class="tag tag-red">CRÍTICO</span></td>
+        </tr>
+        <tr>
+          <td><strong>Moda</strong></td>
+          <td class="num">4.102</td>
+          <td class="num">1.024</td>
+          <td class="num">25,0%</td>
+          <td class="num">75,0%</td>
+          <td><span class="tag tag-red">CRÍTICO</span></td>
+        </tr>
+        <tr>
+          <td><strong>Casa & Jardim</strong></td>
+          <td class="num">2.918</td>
+          <td class="num">876</td>
+          <td class="num">30,0%</td>
+          <td class="num">70,0%</td>
+          <td><span class="tag tag-amber">ATENÇÃO</span></td>
+        </tr>
+        <tr>
+          <td><strong>Beleza</strong></td>
+          <td class="num">2.210</td>
+          <td class="num">796</td>
+          <td class="num">36,0%</td>
+          <td class="num">64,0%</td>
+          <td><span class="tag tag-amber">ATENÇÃO</span></td>
+        </tr>
+        <tr>
+          <td><strong>Livros & Cursos</strong></td>
+          <td class="num">1.761</td>
+          <td class="num">897</td>
+          <td class="num">50,9%</td>
+          <td class="num">49,1%</td>
+          <td><span class="tag tag-green">SAUDÁVEL</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout gold">
+      <div class="callout-label">💡 Padrão identificado</div>
+      <p>Eletrônicos e Moda concentram <strong>54% do tráfego</strong> mas respondem por apenas 38% das conversões. São também as categorias com maior sensibilidade a frete e parcelamento — ação nestes dois vetores tem maior ROI potencial.</p>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 04 — INICIATIVAS -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Iniciativas recomendadas — <em>plano de ação prioritário</em></h2>
+    </div>
+
+    <p>Com base nos dados analisados, quatro iniciativas têm potencial direto de recuperação de receita com esforço de implementação classificado. Estimativas de impacto baseadas em benchmarks do setor e testes A/B publicados.</p>
+
+    <div class="rec-grid">
+      <div class="rec-card">
+        <div class="rec-num">REC 01</div>
+        <div class="rec-title">Frete transparente desde a PDP</div>
+        <div class="rec-text">Exibir estimativa de frete na página do produto, antes do checkout. Elimina o maior motivo de abandono declarado (41%). Implementação: tag de CEP + integração transportadora. <strong>Impacto estimado: −12 p.p. de abandono.</strong></div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">REC 02</div>
+        <div class="rec-title">Checkout reformulado para mobile</div>
+        <div class="rec-text">Reduzir etapas do formulário de 6 para 3, habilitar autopreenchimento de endereço via CEP e adicionar barra de progresso visual. Foco em sessões mobile que representam 63% do tráfego. <strong>Impacto estimado: +8 p.p. de conversão mobile.</strong></div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">REC 03</div>
+        <div class="rec-title">E-mail de recuperação de carrinho</div>
+        <div class="rec-text">Sequência de 3 e-mails (1h, 24h, 72h) para usuários logados que abandonaram. Base elegível: 5.200 usuários/mês. Taxa de recuperação esperada de 8–12% baseada em benchmarks. <strong>Potencial: R$ 89K/mês recuperados.</strong></div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">REC 04</div>
+        <div class="rec-title">Parcelamento sem juros para Eletrônicos</div>
+        <div class="rec-text">Categoria com maior ticket médio (R$ 847) e maior abandono (83,9%). Oferecer 6× sem juros absorvido pela margem atual. Teste A/B em 20% da base por 30 dias antes de rollout. <strong>Estimativa: +15% em conversão da categoria.</strong></div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-label">🎯 Impacto combinado estimado</div>
+      <p>Implementando as quatro iniciativas em sequência ao longo de 90 dias, o modelo projeta recuperação de <strong>R$ 180K a R$ 240K</strong> em receita adicional — com REC 01 e REC 03 como quick wins de menor esforço técnico.</p>
+    </div>
+  </div>
+
+  <div class="report-footer">
+    <span>LOJA FICTÍCIA LTDA · ABANDONO DE CARRINHO · MARÇO 2026</span>
+    <span>BASE: 14.832 SESSÕES · DADOS FICTÍCIOS · MODELO DEMONSTRATIVO</span>
+  </div>
+
+</div>
+</body>
+</html>
